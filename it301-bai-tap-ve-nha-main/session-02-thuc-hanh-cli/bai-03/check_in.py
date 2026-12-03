@@ -1,69 +1,73 @@
-"""Nghiệp vụ danh sách hành khách check-in chuyến VJ123 của Vietjet Air.
+"""Tự kiểm tra bài làm. Chạy trong thư mục của bài: python kiem_tra.py
 
-Mỗi hành khách là một list: [mã đặt chỗ, họ tên, hành lý ký gửi (kg)].
-Danh sách luôn được xếp tăng dần theo mã đặt chỗ.
+Mỗi mục in ĐẠT, CHƯA ĐẠT (kèm lý do), CHƯA LÀM hoặc LỖI. Không sửa tệp này.
 """
+import threading as _threading
 
-SAMPLE_PASSENGERS = [
-    ["AB123", "Nguyễn Minh An", 15],
-    ["BK207", "Trần Thu Bình", 23],
-    ["CK310", "Lê Hoàng Cường", 7],
-    ["DN452", "Phạm Ngọc Dung", 20],
-    ["HV518", "Võ Thanh Hà", 32],
-    ["QT609", "Đỗ Quang Tùng", 0],
+
+def run_limited(task, seconds, message):
+    """Chạy task tối đa seconds giây; quá giờ thì mục kiểm tra CHƯA ĐẠT với lời nhắn message."""
+    box, errors = [], []
+
+    def target():
+        try:
+            box.append(task())
+        except BaseException as error:
+            errors.append(error)
+
+    worker = _threading.Thread(target=target, daemon=True)
+    worker.start()
+    worker.join(seconds)
+    if errors:
+        raise errors[0]
+    assert box, message
+    return box
+
+
+import inspect
+from ma_may_man import reverse_code, is_symmetric
+
+
+def check_reverse():
+    got = [reverse_code(c) for c in ("MOMO24", "ABC", "X", "")]
+    assert got == ["42OMOM", "CBA", "X", ""], f"đảo mã ra {got}"
+
+
+def check_odd():
+    got = [is_symmetric(c) for c in ("121", "12321", "A", "12345")]
+    assert got == [True, True, True, False], f"mã độ dài lẻ ra {got}"
+
+
+def check_even_and_empty():
+    got = [is_symmetric(c) for c in ("7887", "MOMO", "", "11", "12")]
+    assert got == [True, False, True, True, False], f"mã độ dài chẵn và mã rỗng ra {got}"
+
+
+def check_recursive():
+    for f in (reverse_code, is_symmetric):
+        src = inspect.getsource(f)
+        assert "for " not in src and "while " not in src and "[::-1]" not in src and "reversed" not in src, f"{f.__name__} phải viết bằng đệ quy"
+
+
+CHECKS = [
+    ("đảo mã", check_reverse),
+    ("mã độ dài lẻ", check_odd),
+    ("mã độ dài chẵn và mã rỗng", check_even_and_empty),
+    ("viết bằng đệ quy", check_recursive),
 ]
-BAGGAGE_LIMIT = 20
 
 
-def make_passengers():
-    """Có sẵn. Trả về bản sao danh sách mẫu (đã xếp tăng dần theo mã)."""
-    return [p[:] for p in SAMPLE_PASSENGERS]
-
-
-def format_passenger(p):
-    """Có sẵn. "AB123 | Nguyễn Minh An | 15 kg"."""
-    return f"{p[0]} | {p[1]} | {p[2]} kg"
-
-
-def normalize_code(text):
-    """Đổi mã về chữ in hoa, bỏ khoảng trắng hai đầu; mã hợp lệ gồm đúng 2 chữ cái rồi 3 chữ số.
-    Sai báo ValueError("Mã đặt chỗ phải gồm 2 chữ cái và 3 chữ số")."""
-    raise NotImplementedError
-
-
-def parse_count(text):
-    """Đổi chuỗi thành số nguyên dương; sai báo ValueError("Số hành khách phải là số nguyên dương")."""
-    raise NotImplementedError
-
-
-def first_k(passengers, k):
-    """List k hành khách đầu (ít hơn k thì trả tất cả); không làm đổi passengers."""
-    raise NotImplementedError
-
-
-def last_k(passengers, k):
-    """List k hành khách cuối, giữ thứ tự (ít hơn k thì trả tất cả); không làm đổi passengers."""
-    raise NotImplementedError
-
-
-def find_linear(passengers, code):
-    """Tìm tuần tự từ đầu tới cuối. Trả về (hành khách hoặc None, số lần so sánh mã)."""
-    raise NotImplementedError
-
-
-def find_early_stop(passengers, code):
-    """Tìm từ đầu, dựa vào danh sách đã xếp: gặp mã lớn hơn code thì dừng ngay vì phía sau không thể có.
-    Trả về (hành khách hoặc None, số lần so sánh mã; mỗi phần tử xét là một lần)."""
-    raise NotImplementedError
-
-
-def check_in(passengers, code_text, name, kg_text):
-    """Thêm hành khách vào đúng vị trí để danh sách vẫn tăng dần theo mã; trả về vị trí (đếm từ 1).
-    Lỗi (danh sách giữ nguyên): thông báo của normalize_code, "Mã đặt chỗ <MÃ> đã check-in",
-    "Họ tên không được để trống", "Hành lý phải là số nguyên từ 0 đến 40 kg"."""
-    raise NotImplementedError
-
-
-def baggage_stats(passengers):
-    """Trả về (tổng kg hành lý, số hành khách có hành lý vượt BAGGAGE_LIMIT kg). Bộ nhớ phụ O(1): không tạo list phụ."""
-    raise NotImplementedError
+if __name__ == "__main__":
+    passed = 0
+    for name, check in CHECKS:
+        try:
+            check()
+            print("ĐẠT      |", name)
+            passed += 1
+        except NotImplementedError:
+            print("CHƯA LÀM |", name)
+        except AssertionError as error:
+            print("CHƯA ĐẠT |", name, "-", error)
+        except Exception as error:
+            print("LỖI      |", name, "-", type(error).__name__, error)
+    print(f"Kết quả: {passed}/{len(CHECKS)} mục đạt")

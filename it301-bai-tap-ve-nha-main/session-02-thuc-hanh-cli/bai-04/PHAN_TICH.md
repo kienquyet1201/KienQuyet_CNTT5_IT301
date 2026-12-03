@@ -1,22 +1,24 @@
-# Phân tích và thiết kế: bảng doanh số TGDĐ
+# Phân tích lỗi: số tháng tiết kiệm "Heo đất"
 
-## 1. Input / Output
+## 1. Chạy tay ví dụ 5 tháng
 
-| Chức năng | Dữ liệu nhập (kiểu) | Kết quả in ra khi hợp lệ | Thông báo trong các bẫy |
+| Tầng | balance | Gọi tiếp | Giá trị trả về |
 |---|---|---|---|
-| 1 (2 cách xem) | | | |
-| 2 (2 thao tác) | | | |
-| 3 | | | |
-| 4 (2 thống kê) | | | |
-| Menu chính, menu phụ | | | |
+| 1 | 1.000.000 | | |
 
-## 2. Luồng chương trình
+Tầng trả về None và lý do; vì sao lỗi là TypeError:
 
-## 3. Xếp hạng: sort() hay sorted()
+## 2. Điều kiện balance == goal và cơ sở đúng
 
-## 4. Cao nhất và thấp nhất trong một lượt
+## 3. Góp 0đ: kiểm tra cần thêm
 
-| Cách | Big-O thời gian | Bộ nhớ phụ |
-|---|---|---|
-| Một lượt duyệt | | |
-| Sắp xếp rồi lấy đầu, cuối | | |
+## 4. Số tầng với mục tiêu 100 triệu; vì sao vẫn RecursionError
+
+## 5. Cách vòng lặp; so sánh bộ nhớ phụ
+
+| Cách | Bộ nhớ phụ |
+|---|---|
+| Đệ quy | |
+| Vòng lặp | |
+
+## 6. Vì sao không dùng sys.setrecursionlimit(100000)

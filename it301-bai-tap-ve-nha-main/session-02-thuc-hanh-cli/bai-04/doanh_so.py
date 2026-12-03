@@ -1,67 +1,70 @@
-"""Nghiệp vụ bảng doanh số tháng của nhân viên bán hàng cửa hàng Thế Giới Di Động (TGDĐ) Quận 7.
+import threading as _threading
 
-Mỗi nhân viên là một list: [mã nhân viên, họ tên, doanh số tháng (triệu đồng)].
-"""
 
-SAMPLE_STAFF = [
-    ["NV01", "Nguyễn Hải", 120],
-    ["NV02", "Trần Mai", 95],
-    ["NV03", "Lê Phong", 150],
-    ["NV04", "Phạm Quỳnh", 95],
-    ["NV05", "Đỗ Khoa", 60],
+def run_limited(task, seconds, message):
+    """Chạy task tối đa seconds giây; quá giờ thì mục kiểm tra CHƯA ĐẠT với lời nhắn message."""
+    box, errors = [], []
+
+    def target():
+        try:
+            box.append(task())
+        except BaseException as error:
+            errors.append(error)
+
+    worker = _threading.Thread(target=target, daemon=True)
+    worker.start()
+    worker.join(seconds)
+    if errors:
+        raise errors[0]
+    assert box, message
+    return box
+
+
+from tiet_kiem import months_to_goal
+
+
+def check_example():
+    assert months_to_goal(1000000, 5000000, 800000) == 5, f"ví dụ ra {months_to_goal(1000000, 5000000, 800000)}"
+
+
+def check_reached():
+    assert months_to_goal(5000000, 5000000, 800000) == 0 and months_to_goal(6000000, 5000000, 800000) == 0, "đã đủ hoặc vượt mục tiêu phải là 0 tháng"
+
+
+def check_overshoot():
+    assert months_to_goal(0, 1000000, 300000) == 4, "góp vượt mục tiêu ở tháng cuối vẫn phải dừng"
+
+
+def check_never():
+    box = run_limited(lambda: (months_to_goal(1000000, 5000000, 0), months_to_goal(1000000, 5000000, -50000)), 2, "hàm không dừng khi góp 0đ")
+    assert box[0] == (None, None), f"góp 0đ và góp âm ra {box[0]}"
+
+
+def check_long():
+    assert months_to_goal(0, 100000000, 50000) == 2000, "2.000 tháng phải tính được, không báo RecursionError"
+    assert months_to_goal(0, 10000000, 1000) == 10000
+
+
+CHECKS = [
+    ("ví dụ 5 tháng", check_example),
+    ("đã đủ hoặc vượt mục tiêu", check_reached),
+    ("góp vượt mục tiêu ở tháng cuối", check_overshoot),
+    ("góp 0đ hoặc âm: None và dừng", check_never),
+    ("mục tiêu cần hàng nghìn tháng", check_long),
 ]
 
 
-def make_staff():
-    """Có sẵn. Trả về bản sao bảng mẫu."""
-    return [s[:] for s in SAMPLE_STAFF]
-
-
-def format_staff(s):
-    """Có sẵn. "NV03 | Lê Phong | 150 triệu"."""
-    return f"{s[0]} | {s[1]} | {s[2]} triệu"
-
-
-def parse_positive(text, message):
-    """Có sẵn. Đổi chuỗi thành số nguyên dương; sai báo ValueError(message)."""
-    text = text.strip()
-    if not text.isdigit() or int(text) == 0:
-        raise ValueError(message)
-    return int(text)
-
-
-def find_staff(staff, code):
-    """Nhân viên có mã code (không phân biệt hoa thường, bỏ khoảng trắng) hoặc None."""
-    raise NotImplementedError
-
-
-def add_sales(staff, code, amount_text):
-    """Cộng doanh số đơn mới cho nhân viên, trả về nhân viên đó. Lỗi (bảng giữ nguyên):
-    "Không có nhân viên <MÃ>", "Doanh số phải là số nguyên dương"."""
-    raise NotImplementedError
-
-
-def remove_staff(staff, code):
-    """Xóa nhân viên nghỉ việc, trả về nhân viên đã xóa; không có báo ValueError("Không có nhân viên <MÃ>")."""
-    raise NotImplementedError
-
-
-def ranking(staff):
-    """List mới xếp doanh số giảm dần; bằng nhau giữ thứ tự trong bảng; không làm đổi thứ tự của staff."""
-    raise NotImplementedError
-
-
-def best_and_worst(staff):
-    """(nhân viên doanh số cao nhất, thấp nhất) tìm trong MỘT lượt duyệt, không sắp xếp; bằng nhau lấy người đứng trước.
-    Bảng rỗng trả (None, None)."""
-    raise NotImplementedError
-
-
-def count_kpi(staff, threshold_text):
-    """Số nhân viên có doanh số >= ngưỡng; ngưỡng sai báo ValueError("Ngưỡng KPI phải là số nguyên dương")."""
-    raise NotImplementedError
-
-
-def average_sales(staff):
-    """Doanh số trung bình (số thực) hoặc None khi bảng rỗng."""
-    raise NotImplementedError
+if __name__ == "__main__":
+    passed = 0
+    for name, check in CHECKS:
+        try:
+            check()
+            print("ĐẠT      |", name)
+            passed += 1
+        except NotImplementedError:
+            print("CHƯA LÀM |", name)
+        except AssertionError as error:
+            print("CHƯA ĐẠT |", name, "-", error)
+        except Exception as error:
+            print("LỖI      |", name, "-", type(error).__name__, error)
+    print(f"Kết quả: {passed}/{len(CHECKS)} mục đạt")

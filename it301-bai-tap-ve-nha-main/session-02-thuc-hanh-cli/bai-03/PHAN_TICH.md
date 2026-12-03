@@ -1,26 +1,23 @@
-# Phân tích và thiết kế: check-in Vietjet
+# Phân tích lỗi: trò chơi "Mã may mắn"
 
-## 1. Input / Output
+## 1. Chạy tay reverse_code("ABC")
 
-| Chức năng | Dữ liệu nhập (kiểu) | Kết quả in ra khi hợp lệ | Thông báo trong các bẫy |
-|---|---|---|---|
-| 1 (3 cách xem) | | | |
-| 2 | | | |
-| 3 (2 cách tìm) | | | |
-| 4 | | | |
-| Menu chính, menu phụ | | | |
-
-## 2. Luồng chương trình
-
-## 3. Số lần so sánh của hai cách tìm
-
-| Mã | Tìm tuần tự | Tìm có dừng sớm |
+| Lời gọi | Gọi tiếp | Giá trị trả về |
 |---|---|---|
-| DN452 | | |
-| CA000 | | |
-| AA000 | | |
-| ZZ999 | | |
+| reverse_code("ABC") | | |
 
-Nhận xét và Big-O:
+Cách sửa phần ghép:
 
-## 4. Chi phí check-in giữ thứ tự; bộ nhớ phụ của thống kê
+## 2. Chạy tay is_symmetric("7887")
+
+| Lời gọi | Chuỗi | Ghi chú |
+|---|---|---|
+| 1 | "7887" | |
+
+## 3. Vì sao "121" vẫn đúng; mã độ dài lẻ thử thêm
+
+## 4. Cơ sở mới; kiểm tra với "", "11", "12"
+
+## 5. Ba câu hỏi kiểm tra sau khi sửa
+
+## 6. Số lời gọi với mã dài k ký tự; mã 5.000 ký tự
