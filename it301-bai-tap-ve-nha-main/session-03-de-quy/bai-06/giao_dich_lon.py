@@ -15,4 +15,8 @@ print("Một giao dịch:", largest([75000]))
 print("Tháng chưa có giao dịch:", largest([]))
 growing = [10000 * k for k in range(1, 31)]
 print("30 giao dịch tăng dần:", largest(growing))
+<<<<<<< HEAD
 print("Số giao dịch tháng 6 không đổi:", len(june))
+=======
+print("Số giao dịch tháng 6 không đổi:", len(june))
+>>>>>>> 8e82b99 (nop btvn ss5)

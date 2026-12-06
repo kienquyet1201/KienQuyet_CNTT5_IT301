@@ -12,12 +12,21 @@
 - Ở mỗi tầng, phần tử đầu luôn nhỏ hơn giá trị lớn nhất của phần còn lại nên điều kiện if transactions[0] > largest(transactions[1:]) luôn sai, buộc hàm gọi lại largest(transactions[1:]) lần thứ hai:
 ```text
 largest([1, 2, 3])
+<<<<<<< HEAD
 largest([2, 3])                 (lần 1 trong if)
 largest([3]) -> 3           (lần 1 trong if)
 largest([3]) -> 3           (lần 2 ở return, vì 2 > 3 sai)
 largest([2, 3])                 (lần 2 ở return, vì 1 > 3 sai)
 largest([3]) -> 3           (lần 1 trong if)
 largest([3]) -> 3           (lần 2 ở return, vì 2 > 3 sai)
+=======
+├── largest([2, 3])                 (lần 1 trong if)
+│   ├── largest([3]) -> 3           (lần 1 trong if)
+│   └── largest([3]) -> 3           (lần 2 ở return, vì 2 > 3 sai)
+└── largest([2, 3])                 (lần 2 ở return, vì 1 > 3 sai)
+    ├── largest([3]) -> 3           (lần 1 trong if)
+    └── largest([3]) -> 3           (lần 2 ở return, vì 2 > 3 sai)
+>>>>>>> 8e82b99 (nop btvn ss5)
 ```
 - Tổng số lời gọi với [1, 2, 3]: 7 lời gọi (1 lần [1, 2, 3], 2 lần [2, 3], 4 lần [3])
 
@@ -25,8 +34,13 @@ largest([3]) -> 3           (lần 2 ở return, vì 2 > 3 sai)
 - Ở mỗi tầng, phần tử đầu luôn lớn hơn giá trị lớn nhất của phần còn lại nên điều kiện if luôn đúng và trả về ngay lập tức mà không chạy dòng return thứ hai:
 ```text
 largest([3, 2, 1])
+<<<<<<< HEAD
 largest([2, 1])                 (lần 1 trong if -> trả về 2; 3 > 2 đúng nên dừng)
 largest([1]) -> 1           (lần 1 trong if -> trả về 1; 2 > 1 đúng nên dừng)
+=======
+└── largest([2, 1])                 (lần 1 trong if -> trả về 2; 3 > 2 đúng nên dừng)
+    └── largest([1]) -> 1           (lần 1 trong if -> trả về 1; 2 > 1 đúng nên dừng)
+>>>>>>> 8e82b99 (nop btvn ss5)
 ```
 - Tổng số lời gọi với [3, 2, 1]: 3 lời gọi (1 lần [3, 2, 1], 1 lần [2, 1], 1 lần [1])
 

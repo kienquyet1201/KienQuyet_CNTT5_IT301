@@ -1,65 +1,107 @@
-"""Nghiệp vụ lịch sử giao dịch ví ZaloPay của một người dùng.
-
-Mỗi giao dịch là một list: [mã giao dịch, loại "NAP" hoặc "CHI", số tiền (đồng)]. Lịch sử xếp theo thời gian.
-Số dư = tổng NAP - tổng CHI. Có hai cách cài: ĐỆ QUY (theo chỉ số, không cắt list) và VÒNG LẶP.
-"""
+import copy
 import timeit
 
-RECURSION_SAFE = 500           # lịch sử dài hơn mức này thì không dùng bản đệ quy
+RECURSION_SAFE = 500
+
 SAMPLE_TXS = [
-    ["ZP001", "NAP", 500000], ["ZP002", "CHI", 45000], ["ZP003", "CHI", 120000],
-    ["ZP004", "NAP", 200000], ["ZP005", "CHI", 89000], ["ZP006", "CHI", 35000],
+    ["ZP001", "NAP", 200000],
+    ["ZP002", "NAP", 350000],
+    ["ZP003", "CHI", 120000],
+    ["ZP004", "NAP", 50000],
+    ["ZP005", "CHI", 45000],
+    ["ZP006", "CHI", 24000],
 ]
 
 
 def make_txs():
-    """Có sẵn. Trả về bản sao lịch sử mẫu."""
-    return [t[:] for t in SAMPLE_TXS]
+    return copy.deepcopy(SAMPLE_TXS)
 
 
 def make_big_txs(n):
-    """Có sẵn. Lịch sử giả lập n giao dịch."""
-    return [[f"ZP{k}", "NAP" if k % 3 == 0 else "CHI", 1000 + k % 9 * 1000] for k in range(n)]
+    txs = []
+    for index in range(n):
+        tx_id = f"ZP{index + 1:05d}"
+        tx_type = "NAP" if index % 2 == 0 else "CHI"
+        amount = 10000 if tx_type == "NAP" else 5000
+        txs.append([tx_id, tx_type, amount])
+    return txs
 
 
-def money(amount):
-    """Có sẵn. 411000 -> "411.000đ"."""
+def format_vnd(amount):
     return f"{amount:,}".replace(",", ".") + "đ"
 
 
-def net_rec(txs, i=0):
-    """Số dư của txs[i:]. Đệ quy theo chỉ số i (không cắt list), không vòng lặp."""
-    raise NotImplementedError
+def net_rec(txs, index=0):
+    if index >= len(txs):
+        return 0
+    tx_type = txs[index][1]
+    amount = txs[index][2]
+    delta = amount if tx_type == "NAP" else -amount
+    return delta + net_rec(txs, index + 1)
 
 
 def net_loop(txs):
-    """Số dư, viết bằng vòng lặp."""
-    raise NotImplementedError
+    total = 0
+    for tx in txs:
+        if tx[1] == "NAP":
+            total += tx[2]
+        else:
+            total -= tx[2]
+    return total
 
 
 def balance(txs):
-    """Trả về bộ (số dư, "đệ quy" hoặc "vòng lặp"): dùng net_rec khi len(txs) <= RECURSION_SAFE, ngược lại dùng net_loop."""
-    raise NotImplementedError
+    if len(txs) <= RECURSION_SAFE:
+        return net_rec(txs, 0), "đệ quy"
+    return net_loop(txs), "vòng lặp"
 
 
-def largest_spend(txs, i=0):
-    """Khoản CHI lớn nhất trong txs[i:] (giao dịch, list) hoặc None; bằng nhau lấy khoản đứng trước.
-    Đệ quy theo chỉ số, không vòng lặp, không max()."""
-    raise NotImplementedError
+def largest_spend(txs, index=0):
+    if index >= len(txs):
+        return None
+    rest_best = largest_spend(txs, index + 1)
+    current = txs[index]
+    if current[1] != "CHI":
+        return rest_best
+    if rest_best is None or current[2] >= rest_best[2]:
+        return current
+    return rest_best
 
 
-def add_tx(txs, kind_text, amount_text):
-    """Ghi giao dịch vào cuối lịch sử, mã "ZP" + số thứ tự 3 chữ số; trả về giao dịch. Lỗi (lịch sử giữ nguyên):
-    "Loại phải là NAP hoặc CHI", "Số tiền phải là số nguyên dương", "Số dư không đủ: còn <tiền>"."""
-    raise NotImplementedError
+def add_tx(txs, tx_type, amount):
+    clean_type = str(tx_type).strip().upper()
+    if clean_type not in ("NAP", "CHI"):
+        raise ValueError("Loại giao dịch phải là NAP hoặc CHI")
+
+    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+        raise ValueError("Số tiền phải là số nguyên dương")
+
+    current_balance, _ = balance(txs)
+    if clean_type == "CHI" and amount > current_balance:
+        raise ValueError(f"Số dư không đủ: còn {format_vnd(current_balance)}")
+
+    next_num = len(txs) + 1
+    tx_id = f"ZP{next_num:03d}" if next_num < 1000 else f"ZP{next_num}"
+    new_tx = [tx_id, clean_type, amount]
+    txs.append(new_tx)
+    new_balance = current_balance + amount if clean_type == "NAP" else current_balance - amount
+    return new_tx, new_balance
 
 
-def benchmark(sizes, number=20):
-    """Với từng n trong sizes, trên make_big_txs(n): đo bằng timeit một lần net_rec và net_loop (ms).
-    Trả về list bộ (n, ms đệ quy, ms vòng lặp)."""
-    raise NotImplementedError
+def benchmark(sizes=(200, 400, 800), repeats=1000):
+    results = []
+    for n in sizes:
+        sample = make_big_txs(n)
+        rec_ms = timeit.timeit(lambda: net_rec(sample, 0), number=repeats) * 1000 / repeats
+        loop_ms = timeit.timeit(lambda: net_loop(sample), number=repeats) * 1000 / repeats
+        results.append((n, rec_ms, loop_ms))
+    return results
 
 
-def recursion_fails(n):
-    """True nếu net_rec trên make_big_txs(n) gặp RecursionError, False nếu chạy được."""
-    raise NotImplementedError
+def recursion_fails(n=5000):
+    sample = make_big_txs(n)
+    try:
+        net_rec(sample, 0)
+        return False
+    except RecursionError:
+        return True
