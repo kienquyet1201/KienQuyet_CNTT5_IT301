@@ -7,6 +7,7 @@ from vi_dien_tu import (
     largest_spend,
     make_big_txs,
     make_txs,
+    parse_amount,
     recursion_fails,
 )
 
@@ -18,16 +19,6 @@ def print_menu():
     print("3. Nạp lịch sử dài (giả lập)")
     print("4. Đo đệ quy và vòng lặp")
     print("5. Thoát")
-
-
-def parse_positive_int(raw_value):
-    text = raw_value.strip()
-    if not text or not text.isdigit():
-        raise ValueError("Số tiền phải là số nguyên dương")
-    value = int(text)
-    if value <= 0:
-        raise ValueError("Số tiền phải là số nguyên dương")
-    return value
 
 
 def main():
@@ -53,8 +44,8 @@ def main():
             raw_type = input("Loại (NAP/CHI): ")
             raw_amount = input("Số tiền (đồng): ")
             try:
-                amount = parse_positive_int(raw_amount)
-                new_tx, new_balance = add_tx(txs, raw_type, amount)
+                value = parse_amount(raw_amount)
+                new_tx, new_balance = add_tx(txs, raw_type, value)
                 print(f"Đã ghi {new_tx[0]}. Số dư: {format_vnd(new_balance)}")
             except ValueError as err:
                 print(f"Lỗi: {err}")
@@ -66,7 +57,7 @@ def main():
 
         elif choice == "4":
             print("n | đệ quy (ms) | vòng lặp (ms)")
-            for n, rec_ms, loop_ms in benchmark((200, 400, 800)):
+            for n, rec_ms, loop_ms in benchmark((200, 400, 800), number=1000):
                 print(f"{n} | {rec_ms:.3f} | {loop_ms:.3f}")
             failed = recursion_fails(5000)
             status = "gặp RecursionError" if failed else "không lỗi"
