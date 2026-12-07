@@ -68,32 +68,48 @@ def largest_spend(txs, index=0):
     return rest_best
 
 
+def parse_amount(amount):
+    if isinstance(amount, bool):
+        raise ValueError("Số tiền phải là số nguyên dương")
+    if isinstance(amount, str):
+        text = amount.strip()
+        if not text or not text.isdigit():
+            raise ValueError("Số tiền phải là số nguyên dương")
+        value = int(text)
+    elif isinstance(amount, int):
+        value = amount
+    else:
+        raise ValueError("Số tiền phải là số nguyên dương")
+
+    if value <= 0:
+        raise ValueError("Số tiền phải là số nguyên dương")
+    return value
+
+
 def add_tx(txs, tx_type, amount):
     clean_type = str(tx_type).strip().upper()
     if clean_type not in ("NAP", "CHI"):
         raise ValueError("Loại giao dịch phải là NAP hoặc CHI")
 
-    if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
-        raise ValueError("Số tiền phải là số nguyên dương")
-
+    value = parse_amount(amount)
     current_balance, _ = balance(txs)
-    if clean_type == "CHI" and amount > current_balance:
+    if clean_type == "CHI" and value > current_balance:
         raise ValueError(f"Số dư không đủ: còn {format_vnd(current_balance)}")
 
     next_num = len(txs) + 1
     tx_id = f"ZP{next_num:03d}" if next_num < 1000 else f"ZP{next_num}"
-    new_tx = [tx_id, clean_type, amount]
+    new_tx = [tx_id, clean_type, value]
     txs.append(new_tx)
-    new_balance = current_balance + amount if clean_type == "NAP" else current_balance - amount
+    new_balance = current_balance + value if clean_type == "NAP" else current_balance - value
     return new_tx, new_balance
 
 
-def benchmark(sizes=(200, 400, 800), repeats=1000):
+def benchmark(sizes=(200, 400, 800), number=1000):
     results = []
     for n in sizes:
         sample = make_big_txs(n)
-        rec_ms = timeit.timeit(lambda: net_rec(sample, 0), number=repeats) * 1000 / repeats
-        loop_ms = timeit.timeit(lambda: net_loop(sample), number=repeats) * 1000 / repeats
+        rec_ms = timeit.timeit(lambda: net_rec(sample, 0), number=number) * 1000 / number
+        loop_ms = timeit.timeit(lambda: net_loop(sample), number=number) * 1000 / number
         results.append((n, rec_ms, loop_ms))
     return results
 
