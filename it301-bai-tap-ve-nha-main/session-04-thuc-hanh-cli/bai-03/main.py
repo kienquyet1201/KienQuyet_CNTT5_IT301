@@ -1,10 +1,10 @@
 from van_don import (
-    clean,
-    compute_check_digit,
+    check_digit,
     invalid_codes,
     is_valid_format,
     luhn_sum,
     make_parcels,
+    normalize,
     receive,
 )
 
@@ -31,7 +31,7 @@ def main():
 
             if sub_choice == "1":
                 raw_code = input("Mã vận đơn: ")
-                cleaned_code = clean(raw_code)
+                cleaned_code = normalize(raw_code)
                 if not is_valid_format(cleaned_code):
                     print("Lỗi: Mã vận đơn phải gồm JT và 10 chữ số")
                 elif luhn_sum(cleaned_code[2:], False) % 10 == 0:
@@ -42,9 +42,9 @@ def main():
             elif sub_choice == "2":
                 raw_digits = input("9 chữ số đầu: ")
                 try:
-                    cleaned_digits = clean(raw_digits)
-                    check_digit = compute_check_digit(cleaned_digits)
-                    print(f"Mã đầy đủ: JT{cleaned_digits}{check_digit}")
+                    cleaned_digits = normalize(raw_digits)
+                    digit = check_digit(cleaned_digits)
+                    print(f"Mã đầy đủ: JT{cleaned_digits}{digit}")
                 except ValueError as err:
                     print(f"Lỗi: {err}")
 
