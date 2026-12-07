@@ -9,24 +9,31 @@ def shift_cost(op, n, i=None):
     if op == "pop":
         if not -n <= i < n:
             raise ValueError("chỉ số không hợp lệ")
-        return n - i
-    if op == "insert":
-        if i > n:
-            i = n
+        if i < 0:
+            i += n
         return n - i - 1
+    if op == "insert":
+        if i < 0:
+            i += n
+        if i < 0:
+            i = 0
+        elif i > n:
+            i = n
+        return n - i
     raise ValueError("thao tác không hỗ trợ")
 
 
 def queue_cost(n, k):
-    # Tổng số tham chiếu phải dịch khi phục vụ k người đầu hàng bằng k lần pop(0), hàng ban đầu n người.
-    return k * shift_cost("pop", n, 0)
+    served = min(n, k)
+    if served <= 0:
+        return 0
+    return served * (2 * n - served - 1) // 2
 
 
-if __name__ == "__main__":
-    print("pop(0) trên 6 phần tử:", shift_cost("pop", 6, 0))
-    print("pop(-1) trên 6 phần tử:", shift_cost("pop", 6, -1))
-    print("insert(2, x) trên 6 phần tử:", shift_cost("insert", 6, 2))
-    print("insert(-2, x) trên 6 phần tử:", shift_cost("insert", 6, -2))
-    print("insert(99, x) trên 6 phần tử:", shift_cost("insert", 6, 99))
-    print("Phục vụ 3 người đầu hàng 5 người:", queue_cost(5, 3))
-    print("Phục vụ hết hàng 200.000 người:", queue_cost(200000, 200000))
+print("pop(0) trên 6 phần tử:", shift_cost("pop", 6, 0))
+print("pop(-1) trên 6 phần tử:", shift_cost("pop", 6, -1))
+print("insert(2, x) trên 6 phần tử:", shift_cost("insert", 6, 2))
+print("insert(-2, x) trên 6 phần tử:", shift_cost("insert", 6, -2))
+print("insert(99, x) trên 6 phần tử:", shift_cost("insert", 6, 99))
+print("Phục vụ 3 người đầu hàng 5 người:", queue_cost(5, 3))
+print("Phục vụ hết hàng 200.000 người:", queue_cost(200000, 200000))
