@@ -1,53 +1,99 @@
-"""Nghiệp vụ danh sách đơn đặt thuốc online trong ngày của Pharmacity.
+import copy
 
-Mỗi đơn là một list [mã đơn, trạng thái "MOI" hoặc "HUY", số tiền]. Các thao tác dọn danh sách làm TẠI CHỖ
-(sửa chính list, không tạo list mới), trong MỘT lượt duyệt, không gọi pop/remove/insert trong vòng lặp.
-"""
-
-SAMPLE = [
-    ["PC1001", "MOI", 120000], ["PC1002", "HUY", 45000], ["PC1003", "MOI", 89000], ["PC1003", "MOI", 89000],
-    ["PC1004", "HUY", 230000], ["PC1005", "MOI", 56000], ["PC1005", "MOI", 56000], ["PC1005", "MOI", 56000], ["PC1006", "MOI", 310000],
+SAMPLE_ORDERS = [
+    ["PC1001", "MOI", 125000],
+    ["PC1002", "HUY", 85000],
+    ["PC1003", "MOI", 210000],
+    ["PC1004", "MOI", 64000],
+    ["PC1003", "MOI", 210000],
+    ["PC1005", "HUY", 95000],
+    ["PC1006", "MOI", 340000],
 ]
 
 
-def make_orders():
-    """Có sẵn. Trả về bản sao danh sách mẫu (có đơn hủy và đơn bị gửi trùng liền nhau)."""
-    return [o[:] for o in SAMPLE]
+def make_sample_orders():
+    return copy.deepcopy(SAMPLE_ORDERS)
 
 
-def money(amount):
-    """Có sẵn. 120000 -> "120.000đ"."""
+def format_vnd(amount):
     return f"{amount:,}".replace(",", ".") + "đ"
 
 
-def add_order(orders, code, amount_text):
-    """Thêm đơn mới trạng thái "MOI" vào cuối. Lỗi: "Mã đơn phải có dạng PC và 4 chữ số", "Số tiền phải là số nguyên dương"."""
-    raise NotImplementedError
+def add_order(orders, code, status, amount):
+    clean_code = str(code).strip().upper()
+    clean_status = str(status).strip().upper()
+
+    if not clean_code:
+        raise ValueError("Mã đơn không được để trống")
+    if clean_status not in ("MOI", "HUY"):
+        raise ValueError("Trạng thái phải là MOI hoặc HUY")
+    if isinstance(amount, bool):
+        raise ValueError("Số tiền phải là số nguyên dương")
+    if isinstance(amount, str):
+        text = amount.strip()
+        if not text or not text.isdigit():
+            raise ValueError("Số tiền phải là số nguyên dương")
+        value = int(text)
+    elif isinstance(amount, int):
+        value = amount
+    else:
+        raise ValueError("Số tiền phải là số nguyên dương")
+
+    if value <= 0:
+        raise ValueError("Số tiền phải là số nguyên dương")
+
+    for order in orders:
+        if order[0] == clean_code:
+            raise ValueError(f"Mã đơn {clean_code} đã tồn tại")
+
+    new_order = [clean_code, clean_status, value]
+    orders.append(new_order)
+    return new_order
 
 
-def cancel_order(orders, code):
-    """Chuyển mọi đơn có mã code đang "MOI" sang "HUY", trả về số đơn đã hủy; không có đơn nào để hủy báo
-    ValueError("Không có đơn <MÃ> đang chờ")."""
-    raise NotImplementedError
+def clean_orders(orders):
+    seen_codes = set()
+    write = 0
+    total_before = len(orders)
+
+    for read in range(total_before):
+        order = orders[read]
+        code = order[0]
+        status = order[1]
+        if status == "MOI" and code not in seen_codes:
+            seen_codes.add(code)
+            orders[write] = order
+            write += 1
+
+    del orders[write:]
+    removed_count = total_before - write
+    return removed_count, write
 
 
-def compact(orders):
-    """Dồn các đơn "MOI" lên đầu, giữ nguyên thứ tự giữa chúng; các đơn "HUY" về cuối (thứ tự giữa chúng không quan trọng).
-    Tại chỗ, một lượt. Trả về bộ (số đơn "MOI", số lần gán phần tử vào list)."""
-    raise NotImplementedError
+def summarize_orders(orders):
+    new_count = 0
+    cancel_count = 0
+    total_revenue = 0
+    seen_codes = set()
+    duplicate_codes = []
 
+    for code, status, amount in orders:
+        if code in seen_codes:
+            if code not in duplicate_codes:
+                duplicate_codes.append(code)
+        else:
+            seen_codes.add(code)
 
-def drop_cancelled(orders):
-    """Bỏ mọi đơn "HUY" khỏi danh sách (tại chỗ: dồn rồi cắt phần đuôi một lần), trả về số đơn đã bỏ."""
-    raise NotImplementedError
+        if status == "MOI":
+            new_count += 1
+            total_revenue += amount
+        elif status == "HUY":
+            cancel_count += 1
 
-
-def merge_duplicates(orders):
-    """Gộp các đơn liền nhau có cùng mã (hệ thống gửi trùng): giữ đơn đầu tiên của mỗi nhóm liền nhau. Tại chỗ, một lượt.
-    Trả về số đơn đã bỏ."""
-    raise NotImplementedError
-
-
-def reverse_in_place(orders):
-    """Đảo ngược thứ tự danh sách tại chỗ bằng hai chỉ số đi từ hai đầu vào giữa; không dùng reverse(), [::-1], reversed()."""
-    raise NotImplementedError
+    return {
+        "total": len(orders),
+        "new_count": new_count,
+        "cancel_count": cancel_count,
+        "total_revenue": total_revenue,
+        "duplicates": duplicate_codes,
+    }

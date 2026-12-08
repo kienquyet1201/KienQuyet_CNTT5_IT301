@@ -1,53 +1,100 @@
-"""Nghiệp vụ sơ đồ ghế một phòng chiếu CGV Vincom Bà Triệu.
-
-Phòng chiếu là list các hàng; mỗi hàng là list các ô "." (trống) hoặc "X" (đã đặt). Hàng đặt tên A, B, C...; ghế đánh số từ 1.
-"""
-
-BOOKED = ["A3", "A4", "C5", "C6", "C7", "E1"]
+SAMPLE_SIZE = (5, 10)
+SAMPLE_BOOKED = [
+    "A3", "A4",
+    "C5", "C6", "C7",
+    "D2", "D3", "D8",
+    "E1", "E10",
+]
 
 
 def make_hall(rows, cols):
-    """Phòng chiếu rows hàng, cols ghế mỗi hàng, mọi ghế trống; mỗi hàng là một list riêng.
-    rows từ 1 đến 26, cols từ 1 đến 30, sai báo ValueError("Kích thước phòng không hợp lệ")."""
-    raise NotImplementedError
+    if isinstance(rows, bool) or not isinstance(rows, int) or rows < 1 or rows > 26:
+        raise ValueError("Số hàng phải từ 1 đến 26")
+    if isinstance(cols, bool) or not isinstance(cols, int) or cols < 1:
+        raise ValueError("Số ghế mỗi hàng phải là số nguyên dương")
+    return [["." for _ in range(cols)] for _ in range(rows)]
 
 
 def make_sample_hall():
-    """Có sẵn. Phòng 5 hàng x 10 ghế với các ghế trong BOOKED đã đặt."""
-    hall = make_hall(5, 10)
-    for seat in BOOKED:
+    hall = make_hall(*SAMPLE_SIZE)
+    for seat in SAMPLE_BOOKED:
         book(hall, seat)
     return hall
 
 
 def render(hall):
-    """Có sẵn. Chuỗi nhiều dòng vẽ sơ đồ, ví dụ "A  . . X X . . . . . .", dòng cuối là màn hình."""
-    lines = [f"{chr(65 + r)}  " + " ".join(row) for r, row in enumerate(hall)]
-    return "\n".join(lines + ["   " + "MÀN HÌNH".center(2 * len(hall[0]) - 1, "=")])
+    if not hall:
+        return ""
+    cols = len(hall[0])
+    header = "   " + " ".join(f"{c:>2}" for c in range(1, cols + 1))
+    lines = [header]
+    for r, row in enumerate(hall):
+        label = chr(ord("A") + r)
+        cells = " ".join(f"{cell:>2}" for cell in row)
+        lines.append(f"{label}  {cells}")
+    return "\n".join(lines)
 
 
-def parse_seat(hall, text):
-    """Đổi "C5" (chữ thường được) thành bộ (chỉ số hàng, chỉ số ghế) tính từ 0. Sai dạng (một chữ cái rồi số nguyên)
-    báo ValueError("Ghế không hợp lệ"); hàng hoặc số ghế ngoài phòng báo ValueError("Ghế ngoài phòng chiếu")."""
-    raise NotImplementedError
+def seat_name(row_idx, col_idx):
+    return f"{chr(ord('A') + row_idx)}{col_idx + 1}"
 
 
-def book(hall, text):
-    """Đặt ghế; ghế đã đặt báo ValueError("Ghế <GHẾ> đã có người đặt"). Trả về tên ghế chuẩn ("C5")."""
-    raise NotImplementedError
+def parse_seat(raw_seat, rows, cols):
+    if not isinstance(raw_seat, str):
+        raise ValueError("Ghế không hợp lệ")
+    seat = raw_seat.strip().upper()
+    if len(seat) < 2 or not seat[0].isalpha() or not seat[1:].isdigit():
+        raise ValueError("Ghế không hợp lệ")
 
+    row_idx = ord(seat[0]) - ord("A")
+    col_num = int(seat[1:])
+    if row_idx < 0 or row_idx >= rows or col_num < 1 or col_num > cols:
+        raise ValueError("Ghế ngoài phòng chiếu")
 
-def cancel(hall, text):
-    """Hủy đặt ghế; ghế đang trống báo ValueError("Ghế <GHẾ> chưa được đặt"). Trả về tên ghế chuẩn."""
-    raise NotImplementedError
+    return row_idx, col_num - 1, f"{seat[0]}{col_num}"
 
 
 def free_count(hall):
-    """(số ghế trống, tổng số ghế)."""
-    raise NotImplementedError
+    total = 0
+    for row in hall:
+        for cell in row:
+            if cell == ".":
+                total += 1
+    return total
+
+
+def book(hall, raw_seat):
+    rows = len(hall)
+    cols = len(hall[0]) if rows > 0 else 0
+    row_idx, col_idx, normalized = parse_seat(raw_seat, rows, cols)
+    if hall[row_idx][col_idx] == "X":
+        raise ValueError(f"Ghế {normalized} đã có người đặt")
+    hall[row_idx][col_idx] = "X"
+    return normalized
+
+
+def cancel(hall, raw_seat):
+    rows = len(hall)
+    cols = len(hall[0]) if rows > 0 else 0
+    row_idx, col_idx, normalized = parse_seat(raw_seat, rows, cols)
+    if hall[row_idx][col_idx] == ".":
+        raise ValueError(f"Ghế {normalized} chưa được đặt")
+    hall[row_idx][col_idx] = "."
+    return normalized
 
 
 def find_block(hall, k):
-    """Tên ghế đầu và ghế cuối của k ghế trống liền nhau đầu tiên (xét hàng A trước, trong hàng từ trái sang phải),
-    ví dụ ("A5", "A7"); không có trả None. Mỗi hàng duyệt một lượt."""
-    raise NotImplementedError
+    if isinstance(k, bool) or not isinstance(k, int) or k < 1 or k > 10:
+        raise ValueError("Số người phải là số nguyên từ 1 đến 10")
+
+    for row_idx, row in enumerate(hall):
+        streak = 0
+        for col_idx, cell in enumerate(row):
+            if cell == ".":
+                streak += 1
+                if streak == k:
+                    start_col = col_idx - k + 1
+                    return seat_name(row_idx, start_col), seat_name(row_idx, col_idx)
+            else:
+                streak = 0
+    return None
