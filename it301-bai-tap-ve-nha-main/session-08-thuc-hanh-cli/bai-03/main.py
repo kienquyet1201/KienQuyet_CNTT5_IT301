@@ -15,7 +15,59 @@ def show_menu():
 
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-5; lỗi dữ liệu in "Lỗi: <thông báo>"."""
-    raise NotImplementedError
+    customers = make_list()
+
+    while True:
+        show_menu()
+        choice = input("Chọn chức năng (1-5): ").strip()
+
+        if choice == "1":
+            print("1. Toàn bộ  2. Một trang 3 khách")
+            sub = input("Chọn cách xem: ").strip()
+            if sub == "1":
+                print(customers.to_text())
+                print(f"Tổng: {customers.count()} khách")
+            elif sub == "2":
+                start_text = input("Từ vị trí: ")
+                try:
+                    for pos, code in page(customers, start_text):
+                        print(f"{pos}. {code}")
+                except ValueError as err:
+                    print(f"Lỗi: {err}")
+            else:
+                print("Lựa chọn không hợp lệ.")
+
+        elif choice == "2":
+            text = input("Mã khách: ")
+            try:
+                code, pos = deposit(customers, text)
+                print(f"Đã nhận cọc của {code}, vị trí {pos}.")
+            except ValueError as err:
+                print(f"Lỗi: {err}")
+
+        elif choice == "3":
+            text = input("Mã khách: ")
+            pos_text = input("Vị trí: ")
+            try:
+                code, pos = prioritize(customers, text, pos_text)
+                print(f"Đã chèn {code} vào vị trí {pos}.")
+            except ValueError as err:
+                print(f"Lỗi: {err}")
+
+        elif choice == "4":
+            pos_text = input("Vị trí: ")
+            try:
+                code, pos = cancel_at(customers, pos_text)
+                print(f"Đã hủy suất của {code} ở vị trí {pos}.")
+            except ValueError as err:
+                print(f"Lỗi: {err}")
+
+        elif choice == "5":
+            print("Tạm biệt!")
+            break
+
+        else:
+            print("Lựa chọn không hợp lệ.")
 
 
 if __name__ == "__main__":
