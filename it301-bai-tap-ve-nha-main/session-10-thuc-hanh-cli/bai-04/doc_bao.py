@@ -28,9 +28,12 @@ def check_code(text):
 def visit(reader, text):
     """Mở bài mới: bài đang đọc vào back, xóa sạch forward. Mở lại đúng bài đang đọc báo
     ValueError("Bạn đang đọc bài <mã>"). Trả về mã bài."""
+    # Kiểm tra định dạng và chuẩn hóa mã bài trước khi cập nhật trạng thái
     code = check_code(text)
     if code == reader.current:
         raise ValueError(f"Bạn đang đọc bài {code}")
+
+    # Lưu bài hiện tại vào lịch sử quay lại, đổi bài đang đọc và xóa lịch sử tiến tới
     reader.back.append(reader.current)
     reader.current = code
     reader.forward.clear()
@@ -42,6 +45,8 @@ def go_back(reader):
     Trả về bài mới đang đọc."""
     if not reader.back:
         raise ValueError("Không có bài để quay lại")
+
+    # Đẩy bài đang đọc lên ngăn xếp forward rồi lấy bài gần nhất từ back
     reader.forward.append(reader.current)
     reader.current = reader.back.pop()
     return reader.current
@@ -52,6 +57,8 @@ def go_forward(reader):
     Trả về bài mới đang đọc."""
     if not reader.forward:
         raise ValueError("Không có bài để tiến tới")
+
+    # Lưu bài hiện tại vào back rồi lấy bài trên đỉnh ngăn xếp forward
     reader.back.append(reader.current)
     reader.current = reader.forward.pop()
     return reader.current
@@ -64,4 +71,4 @@ def history(reader, which):
         return list(reversed(reader.back))
     if which == "forward":
         return list(reversed(reader.forward))
-    raise ValueError("Danh sách lịch sử không hợp lệ")
+    raise ValueError("Lịch sử không hợp lệ")
