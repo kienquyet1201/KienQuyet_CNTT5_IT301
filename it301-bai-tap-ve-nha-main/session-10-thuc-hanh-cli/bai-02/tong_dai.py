@@ -22,13 +22,13 @@ class LinkedQueue:
 
     def enqueue(self, value):
         """Thêm value vào cuối hàng."""
-        node = Node(value)
+        new_node = Node(value)
         if self.head is None:
-            self.head = node
-            self.tail = node
+            self.head = new_node
+            self.tail = new_node
         else:
-            self.tail.next = node
-            self.tail = node
+            self.tail.next = new_node
+            self.tail = new_node
         self._size += 1
 
     def dequeue(self):
