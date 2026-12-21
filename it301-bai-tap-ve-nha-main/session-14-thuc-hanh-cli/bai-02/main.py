@@ -15,7 +15,44 @@ def show_menu():
 
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-5; lỗi dữ liệu in "Lỗi: <thông báo>"."""
-    raise NotImplementedError
+    menu = make_menu()
+    sales = {}
+
+    while True:
+        show_menu()
+        try:
+            choice = input("Chọn chức năng (1-5): ").strip()
+        except EOFError:
+            choice = "5"
+
+        if choice == "1":
+            for code, (name, price) in menu.items():
+                print(f"{code} | {name} | {money(price)}đ")
+        elif choice == "2":
+            try:
+                code_text = input("Mã món: ")
+                qty_text = input("Số ly: ")
+                name, total_quantity = sell(menu, sales, code_text, qty_text)
+                print(f"Đã bán {name}. Trong ca: {total_quantity} ly")
+            except EOFError:
+                print("Lỗi: Số ly phải từ 1 đến 20")
+            except ValueError as error:
+                print(f"Lỗi: {error}")
+        elif choice == "3":
+            for line in shift_report(menu, sales):
+                print(line)
+        elif choice == "4":
+            try:
+                names, quantity = best_sellers(menu, sales)
+                for name in names:
+                    print(f"Bán chạy nhất: {name} ({quantity} ly)")
+            except ValueError as error:
+                print(f"Lỗi: {error}")
+        elif choice == "5":
+            print("Đã chốt ca. Tạm biệt!")
+            break
+        else:
+            print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
 
 
 if __name__ == "__main__":
