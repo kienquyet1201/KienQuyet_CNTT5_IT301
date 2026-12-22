@@ -3,11 +3,14 @@ def insert_sorted(board, price):
     # Quy tắc: món mới đứng SAU các món cùng giá đã có. Trả về vị trí đã chèn để giao diện tô sáng.
     board.append(price)
     j = len(board) - 2
-    while j > 0 and board[j] >= price:
-        board[j + 1] = board[j]
-        j -= 1
+    while j >= 0:
+        if board[j] > price:
+            board[j + 1] = board[j]
+            j -= 1
+        else:
+            break
     board[j + 1] = price
-    return j
+    return j + 1
 
 
 if __name__ == "__main__":
