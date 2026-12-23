@@ -21,7 +21,43 @@ def show_rows(rows):
 
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-5; lỗi dữ liệu in "Lỗi: <thông báo>"."""
-    raise NotImplementedError
+    items = make_items()
+    while True:
+        show_menu()
+        choice = input("Chọn chức năng (1-5): ").strip()
+
+        if choice == "1":
+            show_rows(sort_by_price(items))
+        elif choice == "2":
+            name = input("Tên mặt hàng: ")
+            price_text = input("Giá (đồng/kg): ")
+            try:
+                added_name = add_item(items, name, price_text)
+                print("Đã thêm " + added_name)
+            except ValueError as error:
+                print("Lỗi: " + str(error))
+        elif choice == "3":
+            name = input("Tên mặt hàng: ")
+            price_text = input("Giá mới (đồng/kg): ")
+            try:
+                item_name, old_price, new_price = update_price(items, name, price_text)
+                print(
+                    "Đã đổi giá %s: %d -> %d đ/kg"
+                    % (item_name, old_price, new_price)
+                )
+            except ValueError as error:
+                print("Lỗi: " + str(error))
+        elif choice == "4":
+            k_text = input("Số mặt hàng cần xem: ")
+            try:
+                show_rows(cheapest(items, k_text))
+            except ValueError as error:
+                print("Lỗi: " + str(error))
+        elif choice == "5":
+            print("Đang có %d mặt hàng. Tạm biệt!" % len(items))
+            return
+        else:
+            print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.")
 
 
 if __name__ == "__main__":
