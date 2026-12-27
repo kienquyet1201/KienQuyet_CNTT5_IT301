@@ -20,7 +20,45 @@ def show_rows(rows):
 
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-4; lỗi dữ liệu in "Lỗi: <thông báo>"."""
-    raise NotImplementedError
+    shows = make_shows()
+    while True:
+        show_menu()
+        try:
+            choice = input("Chọn chức năng (1-4): ").strip()
+        except EOFError:
+            print()
+            return
+
+        if choice == "1":
+            print("1. Theo giờ chiếu")
+            print("2. Nhiều ghế trống nhất")
+            print("3. Theo tên phim")
+            try:
+                criterion = input("Chọn tiêu chí (1-3): ")
+                show_rows(sort_shows(shows, criterion))
+            except ValueError as error:
+                print("Lỗi: " + str(error))
+            except EOFError:
+                print()
+                return
+        elif choice == "2":
+            try:
+                code = input("Mã suất: ")
+                seats_text = input("Số vé: ")
+                booked_code, remaining_seats = book(shows, code, seats_text)
+                print("Đã đặt vé suất %s, còn %d ghế" % (booked_code, remaining_seats))
+            except ValueError as error:
+                print("Lỗi: " + str(error))
+            except EOFError:
+                print()
+                return
+        elif choice == "3":
+            show_rows(still_open(shows))
+        elif choice == "4":
+            print("Tạm biệt!")
+            return
+        else:
+            print("Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 4.")
 
 
 if __name__ == "__main__":

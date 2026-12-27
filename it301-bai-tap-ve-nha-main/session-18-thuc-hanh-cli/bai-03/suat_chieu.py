@@ -10,7 +10,13 @@ def make_shows():
 
 def check_criterion(text):
     """Tiêu chí "1" (giờ), "2" (ghế trống), "3" (phim); trả chuỗi đã bỏ khoảng trắng; sai thì ValueError."""
-    raise NotImplementedError
+    try:
+        criterion = text.strip()
+    except AttributeError:
+        criterion = ""
+    if criterion not in ("1", "2", "3"):
+        raise ValueError("Tiêu chí phải là 1, 2 hoặc 3")
+    return criterion
 
 
 def sort_shows(shows, criterion):
@@ -20,19 +26,41 @@ def sort_shows(shows, criterion):
     "2": ghế trống giảm, cùng ghế thì giờ tăng, rồi phòng tăng.
     "3": tên phim A-Z, cùng phim thì giờ tăng.
     """
-    raise NotImplementedError
+    checked_criterion = check_criterion(criterion)
+    if checked_criterion == "1":
+        return sorted(shows, key=lambda show: (show[2], show[3]))
+    if checked_criterion == "2":
+        return sorted(shows, key=lambda show: (-show[4], show[2], show[3]))
+    return sorted(shows, key=lambda show: (show[1], show[2]))
 
 
 def find_show(shows, code):
     """Suất có mã code (không phân biệt hoa thường); không có thì ValueError."""
-    raise NotImplementedError
+    normalized_code = code.strip().upper()
+    for show in shows:
+        if show[0].upper() == normalized_code:
+            return show
+    raise ValueError("Không có suất " + normalized_code)
 
 
 def book(shows, code, seats_text):
     """Đặt vé: trừ số ghế trống của suất; trả (mã, ghế còn lại)."""
-    raise NotImplementedError
+    show = find_show(shows, code)
+    if show[4] == 0:
+        raise ValueError("Suất " + show[0] + " đã hết vé")
+
+    try:
+        seats_to_book = int(seats_text.strip())
+    except (AttributeError, ValueError):
+        seats_to_book = 0
+    if seats_to_book < 1 or seats_to_book > show[4]:
+        raise ValueError("Số vé phải từ 1 đến " + str(show[4]))
+
+    show[4] -= seats_to_book
+    return show[0], show[4]
 
 
 def still_open(shows):
     """List MỚI các suất còn ghế trống, xếp như tiêu chí "1"."""
-    raise NotImplementedError
+    open_shows = [show for show in shows if show[4] > 0]
+    return sort_shows(open_shows, "1")
