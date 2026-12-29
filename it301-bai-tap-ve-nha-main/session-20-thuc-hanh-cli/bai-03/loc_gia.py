@@ -1,5 +1,6 @@
 """Lọc sản phẩm theo giá của Điện máy Nguyễn Kim: danh mục luôn xếp theo (giá, mã); mọi truy vấn dùng bisect và lát cắt."""
 from bisect import bisect_left
+import re
 
 
 def make_catalog():
@@ -24,24 +25,51 @@ def check_price(text):
 
 def in_range(catalog, low, high):
     """Sản phẩm có low <= giá <= high (list MỚI theo thứ tự danh mục). low > high thì báo lỗi. Dùng bisect, không vòng lặp."""
-    raise NotImplementedError
+    if low > high:
+        raise ValueError(
+            f"Khoảng giá không hợp lệ: {money(low)} - {money(high)}"
+        )
+
+    start = bisect_left(catalog, (low,))
+    end = bisect_left(catalog, (high + 1,))
+    return catalog[start:end]
 
 
 def below(catalog, price):
     """Sản phẩm có giá < price (list MỚI). Dùng bisect, không vòng lặp."""
-    raise NotImplementedError
+    end = bisect_left(catalog, (price,))
+    return catalog[:end]
 
 
 def at_least(catalog, price):
     """Sản phẩm có giá >= price (list MỚI). Dùng bisect, không vòng lặp."""
-    raise NotImplementedError
+    start = bisect_left(catalog, (price,))
+    return catalog[start:]
 
 
 def suggest(catalog, budget):
     """Trả (sản phẩm đắt nhất có giá <= budget hoặc None, sản phẩm rẻ nhất có giá > budget hoặc None). Dùng bisect."""
-    raise NotImplementedError
+    boundary = bisect_left(catalog, (budget + 1,))
+    best = catalog[boundary - 1] if boundary > 0 else None
+    next_product = catalog[boundary] if boundary < len(catalog) else None
+    return best, next_product
 
 
 def add_product(catalog, codes, price_text, code, name):
     """Thêm vào đúng chỗ theo (giá, mã); codes là tập mã đang có (cập nhật luôn). Trả (bộ đã thêm, vị trí đã chèn từ 0)."""
-    raise NotImplementedError
+    price = check_price(price_text)
+    normalized_code = code.strip().upper()
+    if re.fullmatch(r"NK[0-9]{4}", normalized_code) is None:
+        raise ValueError("Mã sản phẩm phải có dạng NK và 4 chữ số")
+    if normalized_code in codes:
+        raise ValueError(f"Mã sản phẩm đã có: {normalized_code}")
+
+    normalized_name = name.strip()
+    if not 1 <= len(normalized_name) <= 40:
+        raise ValueError("Tên sản phẩm phải có từ 1 đến 40 ký tự")
+
+    product = (price, normalized_code, normalized_name)
+    position = bisect_left(catalog, (price, normalized_code))
+    catalog.insert(position, product)
+    codes.add(normalized_code)
+    return product, position
